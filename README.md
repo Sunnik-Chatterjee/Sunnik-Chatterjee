@@ -52,6 +52,10 @@
 
 <p align="center"><sub>Language breakdown by public repository code size · notebooks excluded</sub></p>
 
+<p align="center">
+  <img width="100%" src="https://raw.githubusercontent.com/Sunnik-Chatterjee/Sunnik-Chatterjee/profile-snake/activity-graph.svg" alt="Personalized GitHub contribution activity graph" />
+</p>
+
 ### Contribution snake
 
 <p align="center">
