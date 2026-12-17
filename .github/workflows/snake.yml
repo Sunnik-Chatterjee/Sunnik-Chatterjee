@@ -1,0 +1,57 @@
+name: Contribution snake
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/snake.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-snake
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Generate light and dark animations
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake.svg?palette=github-light&color_snake=%230ea5e9
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=%2338bdf8
+      - name: Publish generated SVGs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/github-snake.svg
+          test -s dist/github-snake-dark.svg
+          git init -b profile-snake dist
+          git -C dist config user.name 'github-actions[bot]'
+          git -C dist config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C dist remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          if git -C dist ls-remote --exit-code --heads origin profile-snake >/dev/null; then
+            git -C dist fetch --depth=1 origin profile-snake
+            git -C dist reset --soft FETCH_HEAD
+          fi
+          git -C dist add github-snake.svg github-snake-dark.svg
+          if git -C dist diff --cached --quiet; then
+            exit 0
+          fi
+          git -C dist commit -m 'Update contribution snake animations'
+          git -C dist push origin HEAD:refs/heads/profile-snake
