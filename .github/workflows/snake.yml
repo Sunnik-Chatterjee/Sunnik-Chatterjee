@@ -30,6 +30,49 @@ jobs:
           outputs: |
             dist/github-snake.svg?palette=github-light&color_snake=%230ea5e9
             dist/github-snake-dark.svg?palette=github-dark&color_snake=%2338bdf8
+      - name: Generate personalized contribution graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFILE_OWNER: ${{ github.repository_owner }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api graphql -f query='query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}' -f login="$PROFILE_OWNER" > calendar.json
+          python3 - <<'PY'
+          import json, math
+          from datetime import date
+          from pathlib import Path
+          data = json.loads(Path('calendar.json').read_text())
+          weeks = data['data']['user']['contributionsCollection']['contributionCalendar']['weeks']
+          days = sorted((item for week in weeks for item in week['contributionDays']), key=lambda d: d['date'])[-30:]
+          if len(days) != 30:
+              raise ValueError('Expected 30 contribution days')
+          values = [int(d['contributionCount']) for d in days]
+          top = max(4, math.ceil(max(values)/4)*4)
+          left, right, upper, lower = 82, 1144, 102, 310
+          xy = [(left + i*(right-left)/29, lower-v*(lower-upper)/top) for i,v in enumerate(values)]
+          points = ' '.join(f'{x:.1f},{y:.1f}' for x,y in xy)
+          area = f'{left},{lower} {points} {right},{lower}'
+          def label(day):
+              return date.fromisoformat(day['date']).strftime('%d %b')
+          svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="370" viewBox="0 0 1200 370" role="img" aria-label="GitHub contributions over the latest 30 days">',
+                 '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#38bdf8" stop-opacity=".35"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>',
+                 '<rect width="1200" height="370" rx="18" fill="#0d1729"/>',
+                 '<g font-family="system-ui,Segoe UI,Arial,sans-serif">',
+                 '<text x="42" y="48" font-size="26" font-weight="700" fill="#f1f5f9">GitHub contribution activity</text>',
+                 f'<text x="42" y="74" font-size="15" fill="#a5b8d6">Daily contributions · {label(days[0])} – {label(days[-1])}</text>',
+                 f'<text x="1144" y="50" text-anchor="end" font-size="22" font-weight="700" fill="#67e8f9">{sum(values)} contributions</text>']
+          for k in range(5):
+              y = lower-k*(lower-upper)/4
+              svg.append(f'<path d="M{left} {y}H{right}" stroke="#243650" stroke-width="1"/><text x="66" y="{y+5}" text-anchor="end" font-size="14" fill="#a5b8d6">{top*k//4}</text>')
+          svg.append(f'<polygon points="{area}" fill="url(#area)"/><polyline points="{points}" stroke="#38bdf8" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+          for i,(x,y) in enumerate(xy):
+              svg.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#67e8f9"><title>{label(days[i])}: {values[i]} contributions</title></circle>')
+          for i in (0,7,14,21,29):
+              svg.append(f'<text x="{xy[i][0]:.1f}" y="344" text-anchor="middle" font-size="15" fill="#a5b8d6">{label(days[i])}</text>')
+          svg.append('</g></svg>')
+          Path('dist/activity-graph.svg').write_text(''.join(svg))
+          PY
       - name: Publish generated SVGs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,6 +81,7 @@ jobs:
           set -euo pipefail
           test -s dist/github-snake.svg
           test -s dist/github-snake-dark.svg
+          test -s dist/activity-graph.svg
           git init -b profile-snake dist
           git -C dist config user.name 'github-actions[bot]'
           git -C dist config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -49,9 +93,9 @@ jobs:
             git -C dist fetch --depth=1 origin profile-snake
             git -C dist reset --soft FETCH_HEAD
           fi
-          git -C dist add github-snake.svg github-snake-dark.svg
+          git -C dist add github-snake.svg github-snake-dark.svg activity-graph.svg
           if git -C dist diff --cached --quiet; then
             exit 0
           fi
-          git -C dist commit -m 'Update contribution snake animations'
+          git -C dist commit -m 'Update profile contribution graphics'
           git -C dist push origin HEAD:refs/heads/profile-snake
