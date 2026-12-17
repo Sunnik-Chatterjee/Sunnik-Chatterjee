@@ -17,6 +17,10 @@
 - Currently learning machine learning, recommendation systems and system design.
 - Interested in software architecture, developer tools and community collaboration.
 
+<p align="center">
+  <img src="assets/developer-terminal.svg" width="100%" alt="Animated developer terminal with orbiting AI, API and app nodes" />
+</p>
+
 ## Tech stack
 
 **Languages**
@@ -25,7 +29,7 @@
 
 **Backend & databases**
 
-[![Spring, Node.js, Express, FastAPI, PostgreSQL, MySQL, MongoDB, Firebase](https://skillicons.dev/icons?i=spring,nodejs,express,fastapi,postgres,mysql,mongodb,firebase)](https://skillicons.dev)
+[![Spring, Node.js, FastAPI, PostgreSQL, MySQL, MongoDB, Firebase](https://skillicons.dev/icons?i=spring,nodejs,fastapi,postgres,mysql,mongodb,firebase)](https://skillicons.dev)
 
 **Mobile, web & tools**
 
@@ -43,8 +47,10 @@
 
 <p align="center">
   <img src="https://github-readme-stats.vercel.app/api?username=Sunnik-Chatterjee&amp;show_icons=true&amp;theme=transparent&amp;hide_border=true" width="49%" alt="GitHub stats" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Sunnik-Chatterjee&amp;layout=compact&amp;theme=transparent&amp;hide_border=true" width="42%" alt="Most used languages" />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Sunnik-Chatterjee&amp;layout=compact&amp;hide=jupyter%20notebook&amp;custom_title=Public%20repo%20languages&amp;theme=transparent&amp;hide_border=true" width="42%" alt="Public repository languages, Jupyter Notebook excluded" />
 </p>
+
+<p align="center"><sub>Language breakdown by public repository code size · notebooks excluded</sub></p>
 
 ### Contribution snake
 
