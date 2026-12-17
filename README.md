@@ -55,22 +55,4 @@
   </picture>
 </p>
 
-<details>
-<summary>Original visual portfolio</summary>
-
-<p align="center">
-  <img src="Hero-Section.png" width="100%" alt="Original profile hero" />
-  <img src="About-Section.png" width="100%" alt="About me" />
-  <img src="Skill-Section.png" width="100%" alt="Skills" />
-  <img src="Project-Section.png" width="100%" alt="Projects" />
-  <img src="Achievement-Section.png" width="100%" alt="Achievements" />
-  <img src="Contact-Section/Contact-Section.png" width="100%" alt="Contact" />
-</p>
-<p align="center">
-  <a href="mailto:dev.sunnikchatterjee@gmail.com"><img src="Contact-Section/Email.png" width="49%" alt="Email" /></a>
-  <a href="https://www.linkedin.com/in/sunnik-chatterjee-9b3a06281"><img src="Contact-Section/LinkedIn.png" width="49%" alt="LinkedIn" /></a>
-</p>
-
-</details>
-
 <p align="center"><img src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:0D1117,50:4338CA,100:06B6D4&amp;height=100&amp;section=footer" width="100%" alt="" /></p>
